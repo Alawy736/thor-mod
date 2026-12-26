@@ -31,6 +31,8 @@ final class Effects {
     static final net.minecraft.client.KeyMapping ZOOM = new net.minecraft.client.KeyMapping(
             "key.ninerealms.zoom", org.lwjgl.glfw.GLFW.GLFW_KEY_Z, "key.categories.ninerealms");
     static int zoom = 1;
+    private static float shake, distance = 5f;
+    private static int lastStorm;
     private static float aim;
     private static ClientLevel stormLevel;
     private static float fade, baseRain, baseThunder;
@@ -75,6 +77,9 @@ final class Effects {
             if (level == null) return;
         }
         if (mc.isPaused()) return;
+        if (Network.clientStorm > lastStorm) shake = 1f;
+        lastStorm = Network.clientStorm;
+        shake = Math.max(0f, shake - 0.07f);
         boolean aiming = mc.player != null && charging(mc.player);
         aim = aiming ? Math.min(1f, aim + 0.12f) : Math.max(0f, aim - 0.1f);
         if (mc.player != null && Powers.isThor(mc.player) && mc.player.tickCount % 4 == 0)
@@ -87,7 +92,7 @@ final class Effects {
         }
         boolean thor = mc.player != null && Powers.isThor(mc.player);
         boolean striking = Network.clientStorm > 0;
-        float target = striking ? 1f : thor ? 0.7f : 0f;
+        float target = !Settings.dark ? 0f : striking ? 1f : thor ? 0.7f : 0f;
         if (target == 0 && fade == 0) return;
         if (thor && level.random.nextInt(220) == 0) {          // distant ambient lightning
             level.setSkyFlashTime(2);
@@ -133,11 +138,17 @@ final class Effects {
     private static void distance(CalculateDetachedCameraDistanceEvent event) {
         if (!shoulderView()) return;
         float base = zoom == 0 ? 3.5f : zoom == 1 ? 5f : 7f;
-        event.setDistance(base + (2.4f - base) * aim);
+        distance += (base - distance) * 0.12f;                 // smooth zoom
+        event.setDistance(distance + (2.4f - distance) * aim);
     }
 
     private static void shoulder(ViewportEvent.ComputeCameraAngles event) {
-        if (shoulderView()) event.getCamera().move(0f, 0.35f - 0.15f * aim, -0.8f - 0.25f * aim);
+        if (Settings.shake && shake > 0) {
+            double t = Minecraft.getInstance().player.tickCount + event.getPartialTick();
+            event.setPitch(event.getPitch() + (float) Math.sin(t * 2.7) * shake * 1.5f);
+            event.setYaw(event.getYaw() + (float) Math.cos(t * 3.3) * shake);
+        }
+        if (shoulderView()) event.getCamera().move(0f, 0.35f - 0.15f * aim, (-0.8f - 0.25f * aim) * Settings.side);
     }
 
     private static void crosshair(RenderGuiLayerEvent.Pre event) {

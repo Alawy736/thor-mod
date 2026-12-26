@@ -1,4 +1,4 @@
-# Thor: Thunder of the Nine Realms — 0.4.0 (لم تُبنَ ولم تُختبر بعد)
+# Thor: Thunder of the Nine Realms — 0.5.0 (لم تُبنَ ولم تُختبر بعد)
 
 الإصدار: Minecraft 1.21.1 + NeoForge 21.1.x + Java 21
 

@@ -12,5 +12,9 @@
  "key.ninerealms.nova": "Thunder nova",
  "key.ninerealms.flight": "Flight",
  "entity.ninerealms.thrown_weapon": "Thrown weapon",
- "key.ninerealms.zoom": "Camera zoom"
+ "key.ninerealms.zoom": "Camera zoom",
+ "key.ninerealms.dodge": "Dodge",
+ "key.ninerealms.ultimate": "Ultimate storm",
+ "key.ninerealms.shield": "Lightning shield",
+ "key.ninerealms.menu": "Thor menu"
 }

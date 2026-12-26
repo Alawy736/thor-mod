@@ -12,5 +12,9 @@
  "key.ninerealms.nova": "انفجار رعدي",
  "key.ninerealms.flight": "الطيران",
  "entity.ninerealms.thrown_weapon": "سلاح مرمي",
- "key.ninerealms.zoom": "تقريب الكاميرا"
+ "key.ninerealms.zoom": "تقريب الكاميرا",
+ "key.ninerealms.dodge": "مراوغة",
+ "key.ninerealms.ultimate": "العاصفة النهائية",
+ "key.ninerealms.shield": "درع البرق",
+ "key.ninerealms.menu": "قائمة ثور"
 }

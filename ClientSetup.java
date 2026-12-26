@@ -20,7 +20,8 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientSetup {
     private static final KeyMapping[] KEYS = {
         key("recall", GLFW.GLFW_KEY_R), key("strike", GLFW.GLFW_KEY_G),
-        key("nova", GLFW.GLFW_KEY_H), key("flight", GLFW.GLFW_KEY_V)
+        key("nova", GLFW.GLFW_KEY_H), key("flight", GLFW.GLFW_KEY_V), key("dodge", GLFW.GLFW_KEY_X),
+        key("ultimate", GLFW.GLFW_KEY_C), key("shield", GLFW.GLFW_KEY_B)
     };
     private static CameraType previous;
     private static boolean wasThor;
@@ -46,6 +47,7 @@ public final class ClientSetup {
             }
         }, NineRealms.HELMET.get(), NineRealms.CHEST.get()));
         Effects.init(bus);
+        ThorMenu.init(bus);
         NeoForge.EVENT_BUS.addListener(ClientSetup::tick);
         NeoForge.EVENT_BUS.addListener(ClientSetup::hud);
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(Effects.ZOOM));
@@ -65,7 +67,7 @@ public final class ClientSetup {
             mc.options.setCameraType(previous);
         }
         wasThor = thor;
-        while (Effects.ZOOM.consumeClick()) Effects.zoom = (Effects.zoom + 1) % 3;
+        while (Effects.ZOOM.consumeClick()) { Effects.zoom = (Effects.zoom + 1) % 3; Settings.save(); }
         // game HUD: two weapon slots
         if (hudActive(mc) && mc.player.getInventory().selected > 1) mc.player.getInventory().selected = 0;
     }

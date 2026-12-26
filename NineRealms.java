@@ -84,6 +84,7 @@ public class NineRealms {
         NeoForge.EVENT_BUS.addListener(Powers::tick);
         NeoForge.EVENT_BUS.addListener(Powers::fall);
         NeoForge.EVENT_BUS.addListener(Powers::logout);
+        NeoForge.EVENT_BUS.addListener(Powers::shield);
         if (FMLEnvironment.dist == Dist.CLIENT) dev.ninerealms.client.ClientSetup.init(bus);
     }
 }
