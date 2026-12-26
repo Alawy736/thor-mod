@@ -1,0 +1,16 @@
+{
+ "item.ninerealms.mjolnir": "Mjolnir",
+ "item.ninerealms.stormfang": "Stormfang Axe",
+ "item.ninerealms.storm_helmet": "Storm Helm",
+ "item.ninerealms.storm_chestplate": "Storm Armor",
+ "item.ninerealms.storm_leggings": "Storm Greaves",
+ "item.ninerealms.storm_boots": "Storm Boots",
+ "itemGroup.ninerealms": "Thunder of the Nine Realms",
+ "key.categories.ninerealms": "Thunder Powers",
+ "key.ninerealms.recall": "Recall weapon",
+ "key.ninerealms.strike": "Lightning strike",
+ "key.ninerealms.nova": "Thunder nova",
+ "key.ninerealms.flight": "Flight",
+ "entity.ninerealms.thrown_weapon": "Thrown weapon",
+ "key.ninerealms.zoom": "Camera zoom"
+}
