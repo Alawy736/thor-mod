@@ -46,6 +46,10 @@ public class NineRealms {
             ENTITIES.register("thrown_weapon", () -> EntityType.Builder.<ThrownWeapon>of(ThrownWeapon::new, MobCategory.MISC)
                     .sized(0.8f, 0.8f).clientTrackingRange(8).updateInterval(1).build("thrown_weapon"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Bolt>> BOLT =
+            ENTITIES.register("bolt", () -> EntityType.Builder.<Bolt>of(Bolt::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(10).updateInterval(20).noSave().build("bolt"));
+
     static {
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.ninerealms"))
@@ -79,6 +83,7 @@ public class NineRealms {
         bus.addListener(Network::register);
         NeoForge.EVENT_BUS.addListener(Powers::tick);
         NeoForge.EVENT_BUS.addListener(Powers::fall);
+        NeoForge.EVENT_BUS.addListener(Powers::logout);
         if (FMLEnvironment.dist == Dist.CLIENT) dev.ninerealms.client.ClientSetup.init(bus);
     }
 }

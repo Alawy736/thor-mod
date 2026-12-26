@@ -29,7 +29,7 @@ public class ThorWeaponItem extends Item {
         thrown.setOwner(player);
         thrown.setWeapon(stack.copy());
         thrown.setPos(player.getX(), player.getEyeY() - 0.2, player.getZ());
-        thrown.setDeltaMovement(player.getLookAngle().scale(1.8));
+        thrown.setDeltaMovement(player.getLookAngle().scale(2.2));
         if (level.addFreshEntity(thrown)) {
             stack.shrink(1); // the entity now holds the only copy
             level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1f, 0.8f);

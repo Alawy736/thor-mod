@@ -1,4 +1,4 @@
-# Thor: Thunder of the Nine Realms — المرحلة 1 (نسخة 0.1.0، لم تُبنَ ولم تُختبر بعد)
+# Thor: Thunder of the Nine Realms — 0.2.0 (لم تُبنَ ولم تُختبر بعد)
 
 الإصدار: Minecraft 1.21.1 + NeoForge 21.1.x + Java 21
 

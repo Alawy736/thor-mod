@@ -31,17 +31,21 @@ public final class ClientSetup {
 
     public static void init(IEventBus bus) {
         bus.addListener((RegisterKeyMappingsEvent e) -> { for (KeyMapping k : KEYS) e.register(k); });
-        bus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
-                e.registerEntityRenderer(NineRealms.THROWN.get(), ThrownWeaponRenderer::new));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(NineRealms.THROWN.get(), ThrownWeaponRenderer::new);
+            e.registerEntityRenderer(NineRealms.BOLT.get(), BoltRenderer::new);
+        });
         bus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(new IClientItemExtensions() {
             private ThorModel model;
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity wearer, ItemStack stack,
                     EquipmentSlot slot, HumanoidModel<?> original) {
                 if (model == null) model = ThorModel.create();
+                model.animate(wearer);
                 return model;
             }
         }, NineRealms.HELMET.get(), NineRealms.CHEST.get()));
+        Effects.init(bus);
         NeoForge.EVENT_BUS.addListener(ClientSetup::tick);
         NeoForge.EVENT_BUS.addListener(ClientSetup::hud);
     }
