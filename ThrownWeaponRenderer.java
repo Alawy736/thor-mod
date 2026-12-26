@@ -24,7 +24,7 @@ final class ThrownWeaponRenderer extends EntityRenderer<ThrownWeapon> {
     public void render(ThrownWeapon e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
-        pose.mulPose(Axis.XP.rotationDegrees((e.tickCount + partial) * 45f));
+        pose.mulPose(Axis.XP.rotationDegrees(e.getDeltaMovement().lengthSqr() > 0.01 ? (e.tickCount + partial) * 45f : 160f));
         items.renderStatic(e.getWeapon(), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY,
                 pose, buffers, e.level(), e.getId());
         pose.popPose();

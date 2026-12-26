@@ -3,6 +3,8 @@ package dev.ninerealms;
 import java.util.Comparator;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.nbt.CompoundTag;
@@ -60,13 +62,17 @@ public class ThrownWeapon extends Projectile {
             } else if (getDeltaMovement().lengthSqr() > 0.01) {
                 travelled += getDeltaMovement().length();
                 HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-                if (hit.getType() == HitResult.Type.BLOCK) {
+                if (hit.getType() != HitResult.Type.MISS) {
                     setPos(hit.getLocation().subtract(getDeltaMovement().normalize().scale(0.4)));
                     setDeltaMovement(Vec3.ZERO);
+                    hurtMarked = true;
+                    impact(owner);
                 } else if (travelled > 1000 || getY() > 400 || getY() < level().getMinBuildHeight() - 20) {
                     setDeltaMovement(Vec3.ZERO);
+                    hurtMarked = true;
+                } else {
+                    strikeAround(owner);
                 }
-                strikeAround(owner);
             }
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 5, 0.25, 0.25, 0.25, 0.08);
             hasImpulse = true;
@@ -79,7 +85,25 @@ public class ThrownWeapon extends Projectile {
         var path = getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.4);
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, path,
                 t -> t != owner && t.isAlive())) {
-            e.hurt(damageSources().playerAttack(owner), 14f);
+            e.hurt(damageSources().playerAttack(owner), 14f * Progress.power(owner));
+        }
+    }
+
+    /** Blast effect and area damage; blocks are left intact. */
+    private void impact(ServerPlayer owner) {
+        ServerLevel server = (ServerLevel) level();
+        server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+        server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY(), getZ(), 30, 1.2, 0.4, 1.2, 0.04);
+        server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.5, getZ(), 120, 1.5, 1, 1.5, 0.6);
+        server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2f, 0.8f);
+        for (int i = 0; i < 6; i++) {
+            double a = Math.PI * i / 3;
+            Powers.bolt(server, position(), position().add(Math.cos(a) * 4, 0.2, Math.sin(a) * 4));
+        }
+        for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4),
+                t -> t != owner && t.isAlive())) {
+            e.hurt(damageSources().playerAttack(owner), 16f * Progress.power(owner));
+            e.knockback(1.4, getX() - e.getX(), getZ() - e.getZ());
         }
     }
 

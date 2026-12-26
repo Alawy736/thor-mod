@@ -29,7 +29,12 @@ public class ThorWeaponItem extends Item {
         thrown.setOwner(player);
         thrown.setWeapon(stack.copy());
         thrown.setPos(player.getX(), player.getEyeY() - 0.2, player.getZ());
-        thrown.setDeltaMovement(player.getLookAngle().scale(2.2));
+        var look = player.getLookAngle();
+        var right = look.cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize();
+        var from = player.getEyePosition().add(right.scale(1.05)).add(0, 0.2, 0);
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(from, from.add(look.scale(60)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        thrown.setDeltaMovement(hit.getLocation().subtract(thrown.position()).normalize().scale(2.2));
         if (level.addFreshEntity(thrown)) {
             stack.shrink(1); // the entity now holds the only copy
             level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1f, 0.8f);

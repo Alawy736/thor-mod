@@ -10,6 +10,14 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class Network {
     public static int clientEnergy = 100;
     public static int clientStorm = 0;
+    public static int clientXp = 0, clientKills = 0;
+
+    public record Stats(int xp, int kills) implements CustomPacketPayload {
+        public static final Type<Stats> TYPE = new Type<>(NineRealms.rl("stats"));
+        public static final StreamCodec<ByteBuf, Stats> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Stats::xp, ByteBufCodecs.VAR_INT, Stats::kills, Stats::new);
+        @Override public Type<Stats> type() { return TYPE; }
+    }
 
     public record Storm(int ticks) implements CustomPacketPayload {
         public static final Type<Storm> TYPE = new Type<>(NineRealms.rl("storm"));
@@ -37,6 +45,7 @@ public final class Network {
         r.playToServer(Action.TYPE, Action.CODEC, (msg, ctx) -> {
             if (ctx.player() instanceof ServerPlayer p) Powers.act(p, msg.id());
         });
+        r.playToClient(Stats.TYPE, Stats.CODEC, (msg, ctx) -> { clientXp = msg.xp(); clientKills = msg.kills(); });
         r.playToClient(Storm.TYPE, Storm.CODEC, (msg, ctx) -> clientStorm = msg.ticks());
         r.playToClient(Energy.TYPE, Energy.CODEC, (msg, ctx) -> clientEnergy = msg.value());
     }

@@ -46,6 +46,7 @@ public final class Powers {
         }
         boolean flying = data.getBoolean(FLY) && p.getAbilities().flying;
         if (!flying && p.tickCount % 5 == 0 && energy(p) < 100) data.putInt(ENERGY, energy(p) + 1);
+        if (p.tickCount % 20 == 0) Progress.sync(p);
         if (p.tickCount % 5 == 0) PacketDistributor.sendToPlayer(p, new Network.Energy(energy(p)));
     }
 
@@ -87,6 +88,11 @@ public final class Powers {
                 p.getAbilities().flying = true;
                 p.onUpdateAbilities();
             }
+            return;
+        }
+        int need = action == SHIELD ? 2 : action == NOVA ? 3 : action == ULTIMATE ? 5 : 1;
+        if (!p.isCreative() && Progress.level(p) < need) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("تنفتح عند المستوى " + need), true);
             return;
         }
         long now = level.getGameTime();
@@ -150,14 +156,14 @@ public final class Powers {
         ServerLevel level = p.serverLevel();
         AABB box = new AABB(at, at).inflate(radius);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive())) {
-            e.hurt(level.damageSources().indirectMagic(p, p), damage);
+            e.hurt(level.damageSources().indirectMagic(p, p), damage * Progress.power(p));
             e.knockback(0.8, at.x - e.getX(), at.z - e.getZ());
         }
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.5, at.z, 80, radius / 3, 0.5, radius / 3, 0.3);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 2f, 1.2f);
     }
 
-    private static void bolt(ServerLevel level, Vec3 from, Vec3 to) {
+    static void bolt(ServerLevel level, Vec3 from, Vec3 to) {
         Bolt bolt = new Bolt(NineRealms.BOLT.get(), level);
         bolt.setPos(from.x, from.y, from.z);
         bolt.setEnd(to.subtract(from));

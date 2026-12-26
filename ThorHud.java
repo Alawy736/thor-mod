@@ -5,57 +5,62 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
-/** Health and power top right, three slots bottom left. */
+/** Slots bottom centre, bars bottom right, map bottom left, quest and level on top. */
 final class ThorHud {
-    private static final int FRAME = 0xFF515A6B, DARK = 0xE607090F, BLUE = 0xFF2F8CFF;
+    private static final int LINE = 0xFF7C8AA3, DARK = 0xD0080B14, BLUE = 0xFF2F8CFF, TEXT = 0xFFDCE6F5;
 
     static void draw(GuiGraphics g, Minecraft mc) {
         var p = mc.player;
-        int w = g.guiWidth();
-        float hp = Math.min(1f, p.getHealth() / p.getMaxHealth());
-        boolean warn = hp < 0.3f && p.tickCount / 5 % 2 == 0;
-        int hpColor = warn ? 0xFFFF6A5A : 0xFFB01E28;
-        bar(g, w - 130, 10, 100, 7, hp, hpColor);
-        bar(g, w - 120, 21, 90, 5, Network.clientEnergy / 100f, BLUE);
-        bar(g, w - 110, 30, 80, 3, p.getFoodData().getFoodLevel() / 20f, 0xFFC5CDD8);
-        bolt(g, w - 24, 8, warn ? 0xFFFF6A5A : hp > 0.99f ? 0xFFCFE8FF : BLUE);
-        if (hp < 0.3f) {
-            g.fillGradient(0, 0, w, 30, 0x60900000, 0);
-            g.fillGradient(0, g.guiHeight() - 30, w, g.guiHeight(), 0, 0x60900000);
-        }
-        int y = g.guiHeight() - 32;
+        int w = g.guiWidth(), h = g.guiHeight();
         var inv = p.getInventory();
-        for (int i = 0; i < 2; i++) {
-            int x = 10 + i * 28;
-            slot(g, x, y, inv.selected == i);
-            ItemStack s = inv.items.get(i);
-            g.renderItem(s, x + 4, y + 4);
-            g.renderItemDecorations(mc.font, s, x + 4, y + 4);
+        int x0 = w / 2 - 43, y = h - 32;
+        g.fill(x0 - 30, y + 13, x0 - 3, y + 14, LINE);
+        g.fill(x0 + 89, y + 13, x0 + 116, y + 14, LINE);
+        for (int i = 0; i < 3; i++) {
+            int x = x0 + i * 30;
+            boolean lit = i < 2 ? inv.selected == i : Network.clientEnergy >= 25;
+            frame(g, x, y, 26, 26, lit ? BLUE : LINE);
+            if (i < 2) {
+                ItemStack s = inv.items.get(i);
+                g.renderItem(s, x + 5, y + 5);
+                g.renderItemDecorations(mc.font, s, x + 5, y + 5);
+            } else {
+                g.drawString(mc.font, "G", x + 11, y + 9, lit ? 0xFF9FD2FF : LINE);
+            }
         }
-        boolean ready = Network.clientEnergy >= 25;
-        slot(g, 66, y, ready);
-        bolt(g, 73, y + 4, ready ? 0xFF9FD2FF : FRAME);
-        g.drawString(mc.font, "G", 68, y - 10, 0xFFC5CDD8);
-        if (!p.getOffhandItem().isEmpty()) g.renderItem(p.getOffhandItem(), 98, y + 4);
+        float hp = p.getHealth() / p.getMaxHealth();
+        bar(g, mc, w - 128, h - 36, "❤", hp, hp < 0.3f ? 0xFFD03A3A : BLUE);
+        bar(g, mc, w - 128, h - 18, "⚡", Network.clientEnergy / 100f, BLUE);
+        panels(g, mc);
     }
 
-    private static void slot(GuiGraphics g, int x, int y, boolean lit) {
-        g.fill(x, y, x + 24, y + 24, lit ? BLUE : FRAME);
-        g.fill(x + 1, y + 1, x + 23, y + 23, DARK);
-        g.fill(x - 1, y - 1, x + 4, y + 1, FRAME);
-        g.fill(x + 20, y + 23, x + 25, y + 25, FRAME);
+    static void panels(GuiGraphics g, Minecraft mc) {
+        int w = g.guiWidth(), h = g.guiHeight();
+        MapView.mini(g, mc, 40, h - 40);
+        int k = Network.clientKills % 10;
+        frame(g, 6, 6, 128, 28, LINE);
+        g.drawString(mc.font, "◆ اختبار العاصفة", 12, 11, TEXT);
+        g.drawString(mc.font, "اهزم الوحوش: " + k + " / 10", 12, 22, 0xFF8FC6FF);
+        int level = Math.min(30, 1 + Network.clientXp / 100);
+        frame(g, w - 134, 6, 128, 28, LINE);
+        g.drawString(mc.font, "◆ ثور — المستوى " + level, w - 128, 11, TEXT);
+        g.fill(w - 128, 25, w - 12, 28, 0xFF1A2236);
+        g.fill(w - 128, 25, w - 128 + (level >= 30 ? 116 : 116 * (Network.clientXp % 100) / 100), 28, BLUE);
     }
 
-    private static void bar(GuiGraphics g, int x, int y, int w, int h, float v, int color) {
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, FRAME);
-        g.fill(x, y, x + w, y + h, DARK);
-        int fill = (int) (w * Math.max(0f, Math.min(1f, v)));
-        g.fill(x + w - fill, y, x + w, y + h, color);
+    static void frame(GuiGraphics g, int x, int y, int w, int h, int edge) {
+        g.fill(x, y, x + w, y + h, edge);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, DARK);
+        g.fill(x - 2, y - 2, x + 4, y - 1, edge);
+        g.fill(x - 2, y - 2, x - 1, y + 4, edge);
+        g.fill(x + w - 4, y + h + 1, x + w + 2, y + h + 2, edge);
+        g.fill(x + w + 1, y + h - 4, x + w + 2, y + h + 2, edge);
     }
 
-    private static void bolt(GuiGraphics g, int x, int y, int color) {
-        int[][] rows = {{7, 6}, {6, 6}, {5, 6}, {4, 6}, {3, 8}, {2, 10}, {6, 5}, {5, 5}, {5, 4}, {4, 3}, {4, 2}, {3, 2}};
-        for (int i = 0; i < rows.length; i++)
-            g.fill(x + rows[i][0], y + i * 2, x + rows[i][0] + rows[i][1], y + i * 2 + 2, color);
+    private static void bar(GuiGraphics g, Minecraft mc, int x, int y, String icon, float v, int color) {
+        frame(g, x, y, 14, 14, LINE);
+        g.drawString(mc.font, icon, x + 4, y + 3, TEXT);
+        frame(g, x + 18, y + 3, 100, 8, LINE);
+        g.fill(x + 20, y + 5, x + 20 + (int) (96 * Math.max(0f, Math.min(1f, v))), y + 9, color);
     }
 }

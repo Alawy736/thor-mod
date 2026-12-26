@@ -148,7 +148,7 @@ final class Effects {
             event.setPitch(event.getPitch() + (float) Math.sin(t * 2.7) * shake * 1.5f);
             event.setYaw(event.getYaw() + (float) Math.cos(t * 3.3) * shake);
         }
-        if (shoulderView()) event.getCamera().move(0f, 0.35f - 0.15f * aim, (-0.8f - 0.25f * aim) * Settings.side);
+        if (shoulderView()) event.getCamera().move(0f, 0.35f - 0.15f * aim, -(0.8f + 0.25f * aim) * (Settings.side + (1f - Settings.side) * aim));
     }
 
     private static void crosshair(RenderGuiLayerEvent.Pre event) {
@@ -160,10 +160,9 @@ final class Effects {
             g.fill(x, y - 4, x + 1, y + 5, 0xFF8FC6FF);
             return;
         }
-        for (int i = 0; i < 24; i++) {                         // aim ring
-            double a = Math.PI * i / 12 + aim;
-            int r = 14 - (int) (6 * aim);
-            int px = x + (int) Math.round(Math.cos(a) * r), py = y + (int) Math.round(Math.sin(a) * r);
+        for (int i = 0; i < 16; i++) {                         // small aim ring
+            double ang = Math.PI * i / 8;
+            int px = x + (int) Math.round(Math.cos(ang) * 4), py = y + (int) Math.round(Math.sin(ang) * 4);
             g.fill(px, py, px + 1, py + 1, 0xFF8FC6FF);
         }
         g.fill(x, y, x + 1, y + 1, 0xFFFFFFFF);

@@ -48,6 +48,7 @@ public final class ClientSetup {
         }, NineRealms.HELMET.get(), NineRealms.CHEST.get()));
         Effects.init(bus);
         ThorMenu.init(bus);
+        MapView.init(bus);
         NeoForge.EVENT_BUS.addListener(ClientSetup::tick);
         NeoForge.EVENT_BUS.addListener(ClientSetup::hud);
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(Effects.ZOOM));
@@ -69,11 +70,11 @@ public final class ClientSetup {
         wasThor = thor;
         while (Effects.ZOOM.consumeClick()) { Effects.zoom = (Effects.zoom + 1) % 3; Settings.save(); }
         // game HUD: two weapon slots
-        if (hudActive(mc) && mc.player.getInventory().selected > 1) mc.player.getInventory().selected = 0;
+        if (hudActive(mc) && !mc.player.isCreative() && mc.player.getInventory().selected > 1) mc.player.getInventory().selected = 0;
     }
 
     private static boolean hudActive(Minecraft mc) {
-        return mc.player != null && !mc.player.isCreative() && !mc.player.isSpectator()
+        return mc.player != null && !mc.player.isSpectator()
                 && Powers.isThor(mc.player) && !mc.options.getCameraType().isFirstPerson();
     }
 
@@ -81,6 +82,10 @@ public final class ClientSetup {
         Minecraft mc = Minecraft.getInstance();
         if (!hudActive(mc)) return;
         var name = event.getName();
+        if (mc.player.isCreative()) {          // creative keeps its hotbar, gets map and panels
+            if (name.equals(VanillaGuiLayers.HOTBAR)) ThorHud.panels(event.getGuiGraphics(), mc);
+            return;
+        }
         if (name.equals(VanillaGuiLayers.HOTBAR)) {
             event.setCanceled(true);
             ThorHud.draw(event.getGuiGraphics(), mc);
