@@ -1,0 +1,15 @@
+{
+ "item.ninerealms.mjolnir": "ميولنير",
+ "item.ninerealms.stormfang": "فأس ناب العاصفة",
+ "item.ninerealms.storm_helmet": "خوذة العاصفة",
+ "item.ninerealms.storm_chestplate": "درع العاصفة",
+ "item.ninerealms.storm_leggings": "سروال العاصفة",
+ "item.ninerealms.storm_boots": "حذاء العاصفة",
+ "itemGroup.ninerealms": "رعد العوالم التسعة",
+ "key.categories.ninerealms": "قوى الرعد",
+ "key.ninerealms.recall": "استدعاء السلاح",
+ "key.ninerealms.strike": "ضربة برق",
+ "key.ninerealms.nova": "انفجار رعدي",
+ "key.ninerealms.flight": "الطيران",
+ "entity.ninerealms.thrown_weapon": "سلاح مرمي"
+}
